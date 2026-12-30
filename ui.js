@@ -1,0 +1,180 @@
+// واجهة القراءة العائمة ومشغّل التلاوة
+const ICON_PLAY = "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5v14l11-7z\"/></svg>";
+const ICON_PAUSE = "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 5h3v14H7zM14 5h3v14h-3z\"/></svg>";
+
+/* ---------- الأدوات العائمة ---------- */
+const firstAyah = p => { const x = PAGES[p - 1][1].flat().find(s => typeof s[0] === 'number'); return { s: x[0], a: x[1] }; };
+function updateChrome() {
+  const { s } = firstAyah(page);
+  $('c-surah').textContent = MUSHAF[s][0];
+  $('c-page').querySelector('b').textContent = `صفحة ${ar(page)}`;
+  $('c-page').querySelector('i').style.width = `${page / 604 * 100}%`;
+  if (!cur) idleInfo();
+  updatePrayerChip();
+}
+function updatePrayerChip() {
+  const now = new Date(), today = timesFor(now);
+  let label = 'حدّد موقعك لأوقات الصلاة';
+  if (today) {
+    const keys = Object.keys(PRAYERS).filter(k => k !== 'sunrise');
+    let k = keys.find(x => today[x] > now), t = today;
+    if (!k) { k = 'fajr'; t = timesFor(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)); }
+    label = `${PRAYERS[k]} - ${clock(t[k])}`;
+  }
+  $('c-prayer').textContent = `${label} ‹`;
+}
+setInterval(() => { if (!$('mushaf').hidden) updatePrayerChip(); }, 30000);
+// لمس الهامش أو الترويسة أو رقم الصفحة يظهر الأدوات أو يخفيها
+$('page').addEventListener('click', () => document.body.classList.toggle('bare'));
+$('c-menu').onclick = $('c-surah').onclick = () => show('quran');
+$('c-search').onclick = () => { show('quran'); $('s-text').focus(); };
+$('c-bell').onclick = $('c-prayer').onclick = () => show('prayer');
+$('c-ai').onclick = () => show('chat');
+$('c-goto').onclick = $('c-page').onclick = () => $('goto-dlg').showModal();
+$('c-gear').onclick = () => { khatmaStatus(); $('set-dlg').showModal(); };
+$('set-theme').onclick = () => $('theme').click();
+$('set-backup').onclick = () => { $('set-dlg').close(); show('backup'); };
+
+/* ---------- التلاوة ---------- */
+const RECITERS = { Alafasy_128kbps: 'مشاري العفاسي', Husary_128kbps: 'محمود خليل الحصري', Minshawy_Murattal_128kbps: 'محمد صديق المنشاوي', Abdul_Basit_Murattal_192kbps: 'عبد الباسط عبد الصمد',
+  'Abdurrahmaan_As-Sudais_192kbps': 'عبد الرحمن السديس', 'Saood_ash-Shuraym_128kbps': 'سعود الشريم', MaherAlMuaiqly128kbps: 'ماهر المعيقلي',
+  'Abu_Bakr_Ash-Shaatree_128kbps': 'أبو بكر الشاطري', 'Yasser_Ad-Dussary_128kbps': 'ياسر الدوسري', Hudhaify_128kbps: 'علي الحذيفي', Muhammad_Ayyoub_128kbps: 'محمد أيوب' };
+const MODES = { surah: 'إلى آخر السورة', one: 'آية واحدة', khatma: 'ختمة' };
+const player = new Audio();
+let cur = null, repeat = false;
+const mode = () => (MODES[store.get('listen', '')] ? store.get('listen') : 'surah');
+let playMode = mode(); // نمط التلاوة الجارية (قد يختلف مؤقتاً عن المختار)
+const khatma = () => ({ s: 0, a: 0, times: 0, ...store.get('khatma', {}) });
+const AYAT = MUSHAF.reduce((n, x) => n + x[1].length, 0);
+const percent = ({ s, a }) => Math.floor((MUSHAF.slice(0, s).reduce((n, x) => n + x[1].length, 0) + a) / AYAT * 100);
+const describe = ({ s, a }) => `${MUSHAF[s][0]} • الآية ${ar(a + 1)}`;
+function idleInfo() {
+  const k = khatma();
+  $('a-info').textContent = mode() === 'khatma' ? `تتابع من: ${describe(k)} (${ar(percent(k))}٪)` : MUSHAF[firstAyah(page).s][0];
+}
+const reciter = () => (RECITERS[store.get('reciter', '')] ? store.get('reciter') : 'Alafasy_128kbps');
+const isPlaying = (s, a) => cur?.s === s && cur.a === a;
+const three = n => String(n).padStart(3, '0');
+const pageOf = (s, a) => PAGES.findIndex(([, lines]) => lines.some(l => l.some(x => x[0] === s && x[1] === a))) + 1;
+let noteTimer;
+function note(text) { $('m-mark').textContent = text; clearTimeout(noteTimer); noteTimer = setTimeout(() => { $('m-mark').textContent = ''; }, 4000); }
+function paint() {
+  for (const x of $('page').querySelectorAll('[data-v]')) x.classList.toggle('playing', !!cur && x.dataset.v === `${cur.s}:${cur.a}`);
+}
+function button() {
+  $('a-play').innerHTML = player.paused ? ICON_PLAY : ICON_PAUSE;
+  $('a-play').setAttribute('aria-label', player.paused ? 'تشغيل' : 'إيقاف مؤقت');
+}
+const start = () => player.play().catch(e => { if (e.name !== 'AbortError') { note('تعذّر تشغيل التلاوة. تحقق من الإنترنت.'); button(); } });
+function playAyah(s, a) {
+  cur = { s, a };
+  player.src = `https://everyayah.com/data/${reciter()}/${three(s + 1)}${three(a + 1)}.mp3`;
+  if (playMode === 'khatma') store.set('khatma', { ...khatma(), s, a });
+  $('a-info').textContent = describe(cur) + (playMode === 'khatma' ? ` • ختمة ${ar(percent(cur))}٪` : '');
+  const p = pageOf(s, a);
+  if (p !== page) goPage(p);
+  paint(); start();
+}
+function stopAudio() {
+  cur = null; player.pause(); player.removeAttribute('src'); player.load();
+  playMode = mode(); paint(); button(); updateChrome();
+}
+function move(by) {
+  if (!cur) return;
+  let { s, a } = cur;
+  a += by;
+  if (a < 0) { if (!s) return; s--; a = MUSHAF[s][1].length - 1; }
+  else if (a >= MUSHAF[s][1].length) { if (s === 113) return stopAudio(); s++; a = 0; }
+  playAyah(s, a);
+}
+const onPage = () => !!cur && PAGES[page - 1][1].some(l => l.some(x => x[0] === cur.s && x[1] === cur.a));
+function startAt(s, a, how) { playMode = how; playAyah(s, a); }
+function toggle() {
+  if (!player.paused) return player.pause();
+  if (mode() === 'khatma') {
+    const k = khatma();
+    if (playMode === 'khatma' && isPlaying(k.s, k.a) && !player.error) return start();
+    return startAt(k.s, k.a, 'khatma');
+  }
+  if (onPage() && playMode === mode()) return player.error ? playAyah(cur.s, cur.a) : start();
+  // نبدأ من العلامة إن كانت في هذه الصفحة، وإلا من أولها
+  const mark = store.get('mark', null), from = mark && pageOf(mark.s, mark.a) === page ? mark : firstAyah(page);
+  startAt(from.s, from.a, mode());
+}
+function ended() {
+  if (repeat) { player.currentTime = 0; return start(); }
+  if (playMode === 'one') return stopAudio();
+  const { s, a } = cur, last = a === MUSHAF[s][1].length - 1;
+  if (playMode === 'surah' && last) { stopAudio(); return note(`انتهت سورة ${MUSHAF[s][0]}`); }
+  if (playMode === 'khatma' && last && s === 113) {
+    store.set('khatma', { s: 0, a: 0, times: khatma().times + 1 });
+    stopAudio(); return note('تمّت الختمة، تقبّل الله منك');
+  }
+  move(1);
+}
+player.onplay = player.onpause = button;
+player.onended = ended;
+player.onerror = () => { if (cur) { note('تعذّر تشغيل التلاوة. تحقق من الإنترنت.'); button(); } };
+$('a-play').onclick = toggle;
+$('a-next').onclick = () => move(1);
+$('a-prev').onclick = () => move(-1);
+$('a-stop').onclick = stopAudio;
+$('a-repeat').onclick = () => { repeat = !repeat; $('a-repeat').setAttribute('aria-pressed', repeat); note(repeat ? 'تكرار الآية مفعّل' : 'أُلغي التكرار'); };
+$('a-fold').onclick = () => $('player').classList.toggle('folded');
+$('reciter').append(...Object.entries(RECITERS).map(([k, n]) => new Option(n, k)));
+$('reciter').value = reciter();
+$('reciter').onchange = e => { store.set('reciter', e.target.value); if (cur) { const playing = !player.paused; playAyah(cur.s, cur.a); if (!playing) player.pause(); } };
+$('a-mode').append(...Object.entries(MODES).map(([k, n]) => new Option(n, k)));
+$('a-mode').value = mode();
+$('a-mode').onchange = e => {
+  store.set('listen', e.target.value);
+  const wasPlaying = cur && !player.paused;
+  if (e.target.value === 'khatma') { stopAudio(); if (wasPlaying) toggle(); return; }
+  playMode = e.target.value;
+  if (!cur) idleInfo();
+};
+$('k-reset').onclick = () => {
+  if (!confirm('بدء الختمة من أول المصحف؟')) return;
+  if (playMode === 'khatma') stopAudio();
+  store.set('khatma', { ...khatma(), s: 0, a: 0 }); if (!cur) idleInfo(); khatmaStatus();
+};
+function khatmaStatus() {
+  const k = khatma();
+  $('k-status').textContent = `الختمة: ${describe(k)} (${ar(percent(k))}٪) • ختمات مكتملة: ${ar(k.times)}`;
+}
+
+/* ---------- أزرار الاستماع في نافذة التفسير ---------- */
+function fromDialog(how) { const { s, a } = ayah; $('tafsir-dlg').close(); startAt(s, a, how); }
+$('t-play-one').onclick = () => fromDialog('one');
+$('t-play-surah').onclick = () => fromDialog('surah');
+$('t-play-khatma').onclick = () => {
+  if (!confirm('متابعة الختمة من هذه الآية؟ سيُستبدل موضعها السابق.')) return;
+  store.set('listen', 'khatma'); $('a-mode').value = 'khatma'; fromDialog('khatma');
+};
+
+/* ---------- ضغطة مطولة على الآية: تقرؤها وحدها ---------- */
+let press = null, held = false;
+const cancelPress = () => { clearTimeout(press?.timer); press = null; };
+$('page').addEventListener('pointerdown', e => {
+  cancelPress(); held = false;
+  const target = e.target.closest('[data-v]');
+  if (!target || !e.isPrimary) return;
+  press = { x: e.clientX, y: e.clientY, timer: setTimeout(() => {
+    if (turning) return;
+    held = true; buzz(30);
+    const [s, a] = target.dataset.v.split(':').map(Number);
+    startAt(s, a, 'one');
+  }, 500) };
+});
+$('page').addEventListener('pointermove', e => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) cancelPress(); });
+for (const type of ['pointerup', 'pointercancel', 'pointerleave']) $('page').addEventListener(type, cancelPress);
+// لا نفتح التفسير بعد الضغطة المطولة
+$('page').addEventListener('click', e => { if (held) { held = false; e.stopPropagation(); } }, true);
+$('page').addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- تبويبا الاستماع والتفسير ---------- */
+document.querySelector('[data-act=listen]').onclick = () => {
+  show('mushaf'); $('player').classList.remove('folded');
+  if (player.paused) toggle();
+};
+document.querySelector('[data-act=tafsir]').onclick = () => { const x = cur || firstAyah(page); showTafsir(x.s, x.a); };
