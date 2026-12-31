@@ -30,6 +30,7 @@
 
   <section id="tools" hidden>
     <div class="grid">
+      <button data-go="hadith">📚 كتب الحديث</button>
       <button data-go="home">📿 الأذكار</button>
       <button data-go="prayer">🕌 أوقات الصلاة</button>
       <button data-go="track">✅ متابعة الصلوات</button>
@@ -44,6 +45,19 @@
     <label class="field">المصدر <select id="t-all-src"></select></label>
     <button id="t-all" class="wide">⬇️ تنزيل التفسير كاملاً</button>
     <p class="hint">المختصر صغير الحجم (بضعة ميغابايتات). أما ابن كثير فكبير، فنزّله على Wi-Fi.</p>
+  </section>
+
+  <section id="hadith" hidden>
+    <label class="field">الكتاب <select id="hd-book"></select></label>
+    <div id="hd-modes" class="nav"><button data-mode="word">🔤 بالكلمة</button><button data-mode="topic">🗂️ بالموضوع</button><button data-mode="narrator">👤 بالراوي</button></div>
+    <form id="hd-form" role="search"><input id="hd-text" type="search" enterkeyhint="search" autocomplete="off" aria-label="بحث في الحديث"><button class="primary">بحث</button></form>
+    <label class="field">الكلمة كاملة فقط <input type="checkbox" id="hd-whole"></label>
+    <div id="hd-chips"></div>
+    <details id="hd-browse"><summary>تصفّح الكتاب المختار حسب أبوابه</summary><div id="hd-index"></div></details>
+    <p id="hd-msg" class="sub" role="status"></p>
+    <div id="hd-out"></div>
+    <button id="hd-more" class="wide" hidden>المزيد</button>
+    <p class="hint">تخريج أحاديث رياض الصالحين بنص المؤلف الإمام النووي في آخر كل حديث، وأحاديث الصحيحين بذكر الكتاب والرقم. البحث بالراوي يشمل كل من ورد اسمه في السند، والبحث بالموضوع حسب تبويب المؤلفين. النصوص منقولة من مجموعات رقمية، فراجع المطبوع قبل الاستشهاد.</p>
   </section>
 
   <section id="reader" hidden>
@@ -276,6 +290,7 @@
 <script src="mushaf.js"></script>
 <script src="tafsir.js"></script>
 <script src="ui.js"></script>
+<script src="hadith.js"></script>
 <script>boot()</script>
 </body>
 </html>

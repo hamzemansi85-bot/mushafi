@@ -230,3 +230,13 @@ body.reading #mushaf{position:fixed;inset:0;background:var(--paper)}
 .t-play{display:flex;gap:6px;padding:8px 10px 0;border-top:1px solid var(--line)}
 .t-play button{flex:1;font-size:.78rem;padding:9px 4px;color:var(--accent)}
 .t-play + .t-foot{border-top:0;padding-top:6px}
+
+/* كتب الحديث */
+#hd-modes button{padding:10px 4px}
+#hd-modes [aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+#hd-form{display:flex;gap:8px;margin-top:10px}#hd-form input{flex:1;min-width:0}#hd-form .primary{width:auto}
+#hd-chips{display:flex;flex-wrap:wrap;gap:6px}#hd-chips button{padding:7px 12px;border-radius:20px;font-size:.9rem}
+#hd-index button{display:block;width:100%;text-align:start;margin-top:6px}
+.hd-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.hd-card small{color:var(--accent);font-weight:700}
+.hd-card .text{font-size:calc(1.2rem * var(--scale));margin:6px 0}
