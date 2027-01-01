@@ -1,10 +1,4 @@
 // كتب الفقه والسيرة والعقيدة: تصفح وبحث. الملفات تُنزَّل عند أول استعمال وتُحفظ في الكاش
-const el = (tag, cls = '', text = '') => {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text) e.textContent = text;
-  return e;
-};
 const LIB_BOOKS = {
   fiqh: ['الفقه (تفقّه في الدين)', '٠٫١'],
   salah: ['دليل الصلاة والطهارة', '٠٫٠٦'],
