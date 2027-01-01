@@ -29,7 +29,7 @@ $('smaller').onclick = () => setScale(scale - 0.1);
 /* ---------- التنقل ---------- */
 let view = store.get('view', { tab: 'home', cat: null });
 const TITLES = { mushaf: 'مصحفي', tools: 'أدوات', home: 'الأذكار', prayer: 'أوقات الصلاة', planner: 'جدولي', qibla: 'القبلة',
-  sebha: 'السبحة', chat: 'الدردشة', quran: 'السور والبحث', backup: 'النسخ الاحتياطي', track: 'متابعة الصلوات', hadith: 'كتب الحديث' };
+  sebha: 'السبحة', chat: 'الدردشة', quran: 'السور والبحث', backup: 'النسخ الاحتياطي', track: 'متابعة الصلوات', hadith: 'كتب الحديث', library: 'الفقه والسيرة والعقيدة' };
 let previous = 'mushaf'; // لزر الرجوع من فهرس السور
 function show(tab, cat = null) {
   if (tab !== view.tab) previous = view.tab;
@@ -50,6 +50,7 @@ function show(tab, cat = null) {
   if (id === 'track') renderTrack();
   if (id === 'prayer') renderPrayer();
   if (id === 'planner') { renderPlanner(); renderAlarms(); }
+  if (id === 'library' && typeof libIndex === 'function') libIndex();
   tab === 'qibla' ? startQibla(false) : stopCompass();
   scrollTo(0, 0);
 }

@@ -31,6 +31,7 @@
   <section id="tools" hidden>
     <div class="grid">
       <button data-go="hadith">📚 كتب الحديث</button>
+      <button data-go="library">📖 الفقه والسيرة والعقيدة</button>
       <button data-go="home">📿 الأذكار</button>
       <button data-go="prayer">🕌 أوقات الصلاة</button>
       <button data-go="track">✅ متابعة الصلوات</button>
@@ -58,6 +59,16 @@
     <div id="hd-out"></div>
     <button id="hd-more" class="wide" hidden>المزيد</button>
     <p class="hint">تخريج أحاديث رياض الصالحين بنص المؤلف الإمام النووي في آخر كل حديث، وأحاديث الصحيحين بذكر الكتاب والرقم. البحث بالراوي يشمل كل من ورد اسمه في السند، والبحث بالموضوع حسب تبويب المؤلفين. النصوص منقولة من مجموعات رقمية، فراجع المطبوع قبل الاستشهاد.</p>
+  </section>
+
+  <section id="library" hidden>
+    <label class="field">الكتاب <select id="lib-book"></select></label>
+    <form id="lib-form" role="search"><input id="lib-text" type="search" placeholder="ابحث عن كلمة أو عبارة" enterkeyhint="search" autocomplete="off" aria-label="بحث في الفقه والسيرة والعقيدة"><button class="primary">بحث</button></form>
+    <details id="lib-browse" open><summary>تصفّح حسب الأبواب والفصول</summary><div id="lib-index"></div></details>
+    <p id="lib-msg" class="sub" role="status"></p>
+    <div id="lib-out"></div>
+    <button id="lib-more" class="wide" hidden>المزيد</button>
+    <p class="hint">الفقه ملخص عملي بالأدلة. السيرة مقسّمة إلى أجزاء. العقيدة الطحاوية متن مشهور مع شرح مختصر. أسماء الله الحسنى مع المعنى والأثر. النصوص من مصادر رقمية مفتوحة، فراجع المراجع الأصلية في المسائل الدقيقة.</p>
   </section>
 
   <section id="reader" hidden>
@@ -291,6 +302,7 @@
 <script src="tafsir.js"></script>
 <script src="ui.js"></script>
 <script src="hadith.js"></script>
+<script src="library.js"></script>
 <script>boot()</script>
 </body>
 </html>

@@ -240,3 +240,17 @@ body.reading #mushaf{position:fixed;inset:0;background:var(--paper)}
 .hd-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
 .hd-card small{color:var(--accent);font-weight:700}
 .hd-card .text{font-size:calc(1.2rem * var(--scale));margin:6px 0}
+
+
+/* الفقه والسيرة والعقيدة */
+#lib-form{display:flex;gap:8px;margin-top:10px}#lib-form input{flex:1;min-width:0}#lib-form .primary{width:auto}
+#lib-index details{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:4px 10px;background:var(--card)}
+#lib-index summary{cursor:pointer;font-weight:700;padding:8px 0}
+#lib-index button{display:block;width:100%;text-align:start;margin:4px 0;padding:10px;border-radius:10px}
+#lib-index .lib-ch{font-weight:600}
+#lib-index .lib-names{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+#lib-index .lib-names button{margin:0;font-size:.95rem;padding:10px 8px}
+.lib-body{margin-top:8px}
+.lib-body h3{font-size:1.05rem;margin:12px 0 6px;color:var(--accent)}
+.lib-body .verse-like{background:var(--soft);padding:10px;border-radius:10px;margin:8px 0}
+.hd-card b{display:block;font-size:1.15rem;margin:4px 0}
