@@ -60,7 +60,13 @@ function idleInfo() {
   const k = khatma();
   $('a-info').textContent = mode() === 'khatma' ? `تتابع من: ${describe(k)} (${ar(percent(k))}٪)` : MUSHAF[firstAyah(page).s][0];
 }
-const reciter = () => (RECITERS[store.get('reciter', '')] ? store.get('reciter') : 'Alafasy_128kbps');
+// في السورة المتصلة لا يظهر إلا من له ملفات سور كاملة، ويبقى اختيارك الأصلي محفوظاً للأنماط الأخرى
+const listed = k => !!RECITERS[k] && (mode() !== 'full' || !!FULL[k]);
+const reciter = () => (listed(store.get('reciter', '')) ? store.get('reciter') : 'Alafasy_128kbps');
+function fillReciters() {
+  $('reciter').replaceChildren(...Object.entries(RECITERS).filter(([k]) => listed(k)).map(([k, n]) => new Option(n, k)));
+  $('reciter').value = reciter();
+}
 const isPlaying = (s, a) => cur?.s === s && cur.a === a;
 const three = n => String(n).padStart(3, '0');
 const pageOf = (s, a) => PAGES.findIndex(([, lines]) => lines.some(l => l.some(x => x[0] === s && x[1] === a))) + 1;
@@ -75,7 +81,6 @@ function button() {
 }
 const start = () => player.play().catch(e => { if (e.name !== 'AbortError') { note('تعذّر تشغيل التلاوة. تحقق من الإنترنت.'); button(); } });
 function playFull(s) {
-  if (!FULL[reciter()]) { store.set('reciter', 'Alafasy_128kbps'); $('reciter').value = 'Alafasy_128kbps'; note('هذا القارئ غير متاح في السورة المتصلة، اخترنا العفاسي'); }
   cur = { s, a: -1 };
   player.src = `${FULL[reciter()]}${three(s + 1)}.mp3`;
   $('a-info').textContent = `سورة ${MUSHAF[s][0]} • متصلة`;
@@ -164,13 +169,12 @@ $('a-prev').onclick = () => move(-1);
 $('a-stop').onclick = stopAudio;
 $('a-repeat').onclick = () => { repeat = !repeat; $('a-repeat').setAttribute('aria-pressed', repeat); note(repeat ? 'تكرار الآية مفعّل' : 'أُلغي التكرار'); };
 $('a-fold').onclick = () => $('player').classList.toggle('folded');
-$('reciter').append(...Object.entries(RECITERS).map(([k, n]) => new Option(n, k)));
-$('reciter').value = reciter();
+fillReciters();
 $('reciter').onchange = e => { store.set('reciter', e.target.value); if (cur) { const playing = !player.paused; startAt(cur.s, cur.a, playMode); if (!playing) player.pause(); } };
 $('a-mode').append(...Object.entries(MODES).map(([k, n]) => new Option(n, k)));
 $('a-mode').value = mode();
 $('a-mode').onchange = e => {
-  store.set('listen', e.target.value);
+  store.set('listen', e.target.value); fillReciters();
   const wasPlaying = cur && !player.paused;
   const s = cur?.s;
   if (e.target.value === 'full' || playMode === 'full') { stopAudio(); if (wasPlaying) mode() === 'khatma' ? toggle() : startAt(s, 0, mode()); return; }
@@ -194,7 +198,7 @@ $('t-play-one').onclick = () => fromDialog('one');
 $('t-play-surah').onclick = () => fromDialog('surah');
 $('t-play-khatma').onclick = () => {
   if (!confirm('متابعة الختمة من هذه الآية؟ سيُستبدل موضعها السابق.')) return;
-  store.set('listen', 'khatma'); $('a-mode').value = 'khatma'; fromDialog('khatma');
+  store.set('listen', 'khatma'); $('a-mode').value = 'khatma'; fillReciters(); fromDialog('khatma');
 };
 
 /* ---------- ضغطة مطولة على الآية: تقرؤها وحدها ---------- */
