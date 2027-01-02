@@ -71,15 +71,36 @@ function button() {
 const start = () => player.play().catch(e => { if (e.name !== 'AbortError') { note('تعذّر تشغيل التلاوة. تحقق من الإنترنت.'); button(); } });
 function playAyah(s, a) {
   cur = { s, a };
-  player.src = `https://everyayah.com/data/${reciter()}/${three(s + 1)}${three(a + 1)}.mp3`;
+  player.src = audioUrl(s, a);
   if (playMode === 'khatma') store.set('khatma', { ...khatma(), s, a });
   $('a-info').textContent = describe(cur) + (playMode === 'khatma' ? ` • ختمة ${ar(percent(cur))}٪` : '');
   const p = pageOf(s, a);
-  if (p !== page) goPage(p);
-  paint(); start();
+  // والشاشة مطفأة لا نقلب الورقة (الحركة تتوقف هناك)، وتُرسم الصفحة عند العودة
+  if (p !== page) { if (document.hidden) { page = p; store.set('page', p); } else goPage(p); }
+  paint(); start(); prefetch(s, a); lockScreen(s, a);
+}
+
+/* ---------- التلاوة في الخلفية ---------- */
+const audioUrl = (s, a) => `https://everyayah.com/data/${reciter()}/${three(s + 1)}${three(a + 1)}.mp3`;
+const ahead = new Audio(); // نجهّز الآية التالية حتى لا يطول الصمت بين الآيتين فيوقف الهاتف التطبيق
+ahead.preload = 'auto';
+function prefetch(s, a) {
+  if (playMode === 'one') return;
+  if (a + 1 < MUSHAF[s][1].length) a++; else if (playMode !== 'surah' && s < 113) { s++; a = 0; } else return;
+  ahead.src = audioUrl(s, a);
+}
+// اسم السورة والقارئ وأزرار التحكم على شاشة القفل وفي الإشعارات
+function lockScreen(s, a) {
+  if (!navigator.mediaSession || !window.MediaMetadata) return;
+  navigator.mediaSession.metadata = new MediaMetadata({ title: `سورة ${MUSHAF[s][0]} • الآية ${ar(a + 1)}`, artist: RECITERS[reciter()], album: 'مصحفي',
+    artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
+}
+for (const [action, run] of [['play', () => cur && start()], ['pause', () => player.pause()], ['nexttrack', () => move(1)], ['previoustrack', () => move(-1)], ['stop', () => stopAudio()]]) {
+  try { navigator.mediaSession?.setActionHandler(action, run); } catch { /* زر غير مدعوم في هذا المتصفح */ }
 }
 function stopAudio() {
-  cur = null; player.pause(); player.removeAttribute('src'); player.load();
+  cur = null; player.pause(); player.removeAttribute('src'); player.load(); ahead.removeAttribute('src');
+  if (navigator.mediaSession) navigator.mediaSession.metadata = null;
   playMode = mode(); paint(); button(); updateChrome();
 }
 function move(by) {
