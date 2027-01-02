@@ -42,7 +42,12 @@ const RECITERS = { Alafasy_128kbps: 'مشاري العفاسي', Husary_128kbps:
   ahmed_ibn_ali_al_ajamy_128kbps: 'أحمد بن علي العجمي', Ghamadi_40kbps: 'سعد الغامدي', Ali_Jaber_64kbps: 'علي جابر', Nasser_Alqatami_128kbps: 'ناصر القطامي', Fares_Abbad_64kbps: 'فارس عباد',
   Muhammad_Jibreel_128kbps: 'محمد جبريل', Abdullah_Basfar_192kbps: 'عبد الله بصفر', Hani_Rifai_192kbps: 'هاني الرفاعي', Muhsin_Al_Qasim_192kbps: 'عبد المحسن القاسم', Salah_Al_Budair_128kbps: 'صلاح البدير',
   Mustafa_Ismail_48kbps: 'مصطفى إسماعيل', Husary_128kbps_Mujawwad: 'الحصري (مجوّد)', Minshawy_Mujawwad_192kbps: 'المنشاوي (مجوّد)', Abdul_Basit_Mujawwad_128kbps: 'عبد الباسط (مجوّد)', Husary_Muallim_128kbps: 'الحصري (المعلّم)' };
-const MODES = { surah: 'إلى آخر السورة', one: 'آية واحدة', khatma: 'ختمة' };
+const MODES = { surah: 'إلى آخر السورة', one: 'آية واحدة', khatma: 'ختمة', full: 'سورة متصلة (للخلفية)' };
+// ملف واحد لكل سورة: يستمر مع قفل الشاشة لأنه لا يحتاج إلى تحميل بين الآيات (خوادم mp3quran.net)
+const FULL = Object.fromEntries(Object.entries({ Alafasy_128kbps: '8/afs', Husary_128kbps: '13/husr', Minshawy_Murattal_128kbps: '10/minsh', Abdul_Basit_Murattal_192kbps: '7/basit',
+  'Abdurrahmaan_As-Sudais_192kbps': '11/sds', 'Saood_ash-Shuraym_128kbps': '7/shur', MaherAlMuaiqly128kbps: '12/maher', 'Yasser_Ad-Dussary_128kbps': '11/yasser', Hudhaify_128kbps: '9/hthfi',
+  ahmed_ibn_ali_al_ajamy_128kbps: '10/ajm', Ghamadi_40kbps: '7/s_gmd', Fares_Abbad_64kbps: '8/frs_a', Muhammad_Jibreel_128kbps: '8/jbrl' })
+  .map(([k, v]) => [k, `https://server${v.replace('/', '.mp3quran.net/')}/`]));
 const player = new Audio();
 let cur = null, repeat = false;
 const mode = () => (MODES[store.get('listen', '')] ? store.get('listen') : 'surah');
@@ -69,6 +74,17 @@ function button() {
   $('a-play').setAttribute('aria-label', player.paused ? 'تشغيل' : 'إيقاف مؤقت');
 }
 const start = () => player.play().catch(e => { if (e.name !== 'AbortError') { note('تعذّر تشغيل التلاوة. تحقق من الإنترنت.'); button(); } });
+function playFull(s) {
+  if (!FULL[reciter()]) { store.set('reciter', 'Alafasy_128kbps'); $('reciter').value = 'Alafasy_128kbps'; note('هذا القارئ غير متاح في السورة المتصلة، اخترنا العفاسي'); }
+  cur = { s, a: -1 };
+  player.src = `${FULL[reciter()]}${three(s + 1)}.mp3`;
+  $('a-info').textContent = `سورة ${MUSHAF[s][0]} • متصلة`;
+  if (!PAGES[page - 1][1].some(l => l.some(x => x[0] === s))) {
+    const p = pageOf(s, 0);
+    if (document.hidden) { page = p; store.set('page', p); } else goPage(p);
+  }
+  paint(); start(); lockScreen(s, -1);
+}
 function playAyah(s, a) {
   cur = { s, a };
   player.src = audioUrl(s, a);
@@ -92,7 +108,7 @@ function prefetch(s, a) {
 // اسم السورة والقارئ وأزرار التحكم على شاشة القفل وفي الإشعارات
 function lockScreen(s, a) {
   if (!navigator.mediaSession || !window.MediaMetadata) return;
-  navigator.mediaSession.metadata = new MediaMetadata({ title: `سورة ${MUSHAF[s][0]} • الآية ${ar(a + 1)}`, artist: RECITERS[reciter()], album: 'مصحفي',
+  navigator.mediaSession.metadata = new MediaMetadata({ title: a < 0 ? `سورة ${MUSHAF[s][0]}` : `سورة ${MUSHAF[s][0]} • الآية ${ar(a + 1)}`, artist: RECITERS[reciter()], album: 'مصحفي',
     artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
 }
 for (const [action, run] of [['play', () => cur && start()], ['pause', () => player.pause()], ['nexttrack', () => move(1)], ['previoustrack', () => move(-1)], ['stop', () => stopAudio()]]) {
@@ -106,13 +122,14 @@ function stopAudio() {
 function move(by) {
   if (!cur) return;
   let { s, a } = cur;
+  if (playMode === 'full') return s + by < 0 ? undefined : s + by > 113 ? stopAudio() : playFull(s + by);
   a += by;
   if (a < 0) { if (!s) return; s--; a = MUSHAF[s][1].length - 1; }
   else if (a >= MUSHAF[s][1].length) { if (s === 113) return stopAudio(); s++; a = 0; }
   playAyah(s, a);
 }
 const onPage = () => !!cur && PAGES[page - 1][1].some(l => l.some(x => x[0] === cur.s && x[1] === cur.a));
-function startAt(s, a, how) { playMode = how; playAyah(s, a); }
+function startAt(s, a, how) { playMode = how; return how === 'full' ? playFull(s) : playAyah(s, a); }
 function toggle() {
   if (!player.paused) return player.pause();
   if (mode() === 'khatma') {
@@ -120,6 +137,7 @@ function toggle() {
     if (playMode === 'khatma' && isPlaying(k.s, k.a) && !player.error) return start();
     return startAt(k.s, k.a, 'khatma');
   }
+  if (mode() === 'full' && playMode === 'full' && cur && PAGES[page - 1][1].some(l => l.some(x => x[0] === cur.s))) return player.error ? playFull(cur.s) : start();
   if (onPage() && playMode === mode()) return player.error ? playAyah(cur.s, cur.a) : start();
   // نبدأ من العلامة إن كانت في هذه الصفحة، وإلا من أولها
   const mark = store.get('mark', null), from = mark && pageOf(mark.s, mark.a) === page ? mark : firstAyah(page);
@@ -128,6 +146,7 @@ function toggle() {
 function ended() {
   if (repeat) { player.currentTime = 0; return start(); }
   if (playMode === 'one') return stopAudio();
+  if (playMode === 'full') return move(1);
   const { s, a } = cur, last = a === MUSHAF[s][1].length - 1;
   if (playMode === 'surah' && last) { stopAudio(); return note(`انتهت سورة ${MUSHAF[s][0]}`); }
   if (playMode === 'khatma' && last && s === 113) {
@@ -147,12 +166,14 @@ $('a-repeat').onclick = () => { repeat = !repeat; $('a-repeat').setAttribute('ar
 $('a-fold').onclick = () => $('player').classList.toggle('folded');
 $('reciter').append(...Object.entries(RECITERS).map(([k, n]) => new Option(n, k)));
 $('reciter').value = reciter();
-$('reciter').onchange = e => { store.set('reciter', e.target.value); if (cur) { const playing = !player.paused; playAyah(cur.s, cur.a); if (!playing) player.pause(); } };
+$('reciter').onchange = e => { store.set('reciter', e.target.value); if (cur) { const playing = !player.paused; startAt(cur.s, cur.a, playMode); if (!playing) player.pause(); } };
 $('a-mode').append(...Object.entries(MODES).map(([k, n]) => new Option(n, k)));
 $('a-mode').value = mode();
 $('a-mode').onchange = e => {
   store.set('listen', e.target.value);
   const wasPlaying = cur && !player.paused;
+  const s = cur?.s;
+  if (e.target.value === 'full' || playMode === 'full') { stopAudio(); if (wasPlaying) mode() === 'khatma' ? toggle() : startAt(s, 0, mode()); return; }
   if (e.target.value === 'khatma') { stopAudio(); if (wasPlaying) toggle(); return; }
   playMode = e.target.value;
   if (!cur) idleInfo();

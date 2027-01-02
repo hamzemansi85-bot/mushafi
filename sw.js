@@ -1,5 +1,5 @@
 // العمل دون إنترنت. غيّر رقم الإصدار بعد أي تعديل على الملفات.
-const CACHE = 'dq-v21';
+const CACHE = 'dq-v22';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'planner.js', 'extras.js', 'chat.js', 'search.js', 'mushaf.js', 'tafsir.js', 'ui.js', 'hadith.js', 'mobile.js', 'quran-pages.js', 'quran-simple.js', 'quran-full.js', 'lib.js', 'adhkar.js', 'quran.js', 'declination.js', 'manifest.webmanifest',
   'amiri-arabic-400-normal.woff2', 'amiri-arabic-700-normal.woff2', 'tajawal-arabic-400-normal.woff2', 'tajawal-arabic-700-normal.woff2',
   'icon-180.png', 'icon-192.png', 'icon-512.png'];
