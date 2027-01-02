@@ -29,7 +29,6 @@ $('page').addEventListener('click', () => document.body.classList.toggle('bare')
 $('c-menu').onclick = $('c-surah').onclick = () => show('quran');
 $('c-search').onclick = () => { show('quran'); $('s-text').focus(); };
 $('c-bell').onclick = $('c-prayer').onclick = () => show('prayer');
-$('c-ai').onclick = () => show('chat');
 $('c-goto').onclick = $('c-page').onclick = () => $('goto-dlg').showModal();
 $('c-gear').onclick = () => { khatmaStatus(); $('set-dlg').showModal(); };
 $('set-theme').onclick = () => $('theme').click();

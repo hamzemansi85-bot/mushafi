@@ -29,7 +29,7 @@ $('smaller').onclick = () => setScale(scale - 0.1);
 /* ---------- التنقل ---------- */
 let view = store.get('view', { tab: 'home', cat: null });
 const TITLES = { mushaf: 'مصحفي', tools: 'أدوات', home: 'الأذكار', prayer: 'أوقات الصلاة', planner: 'جدولي', qibla: 'القبلة',
-  sebha: 'السبحة', chat: 'الدردشة', quran: 'السور والبحث', backup: 'النسخ الاحتياطي', track: 'متابعة الصلوات', hadith: 'كتب الحديث' };
+  sebha: 'السبحة', quran: 'السور والبحث', backup: 'النسخ الاحتياطي', track: 'متابعة الصلوات', hadith: 'كتب الحديث' };
 let previous = 'mushaf'; // لزر الرجوع من فهرس السور
 function show(tab, cat = null) {
   if (tab !== view.tab) previous = view.tab;
@@ -45,7 +45,6 @@ function show(tab, cat = null) {
   if (id === 'reader') openCategory(cat);
   if (id === 'home') renderHome();
   if (id === 'quran') renderQuran();
-  if (id === 'chat') renderChat();
   if (id === 'mushaf') renderMushaf();
   if (id === 'track') renderTrack();
   if (id === 'prayer') renderPrayer();
@@ -230,7 +229,7 @@ $('zero').onclick = () => { if (count && confirm('تصفير العدّاد؟'))
 
 /* ---------- التشغيل ---------- */
 // يُستدعى بعد تحميل planner.js
-function boot() { show('mushaf'); tick(); } // المصحف هو الصفحة الرئيسية
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !['quran', 'chat'].includes(view.tab)) show(view.tab, view.cat); });
+function boot() { try { localStorage.removeItem('dqai.key'); } catch {} show('mushaf'); tick(); } // مفتاح الدردشة المحذوفة لا حاجة إليه // المصحف هو الصفحة الرئيسية
+document.addEventListener('visibilitychange', () => { if (!document.hidden && view.tab !== 'quran') show(view.tab, view.cat); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 navigator.storage?.persist?.();

@@ -38,7 +38,6 @@
       <button data-go="planner">🗓️ جدولي والمنبه</button>
       <button data-go="sebha">⭕ السبحة</button>
       <button data-go="quran">🔎 السور والبحث</button>
-      <button data-go="chat">💬 الدردشة</button>
       <button data-go="backup">💾 النسخ الاحتياطي</button>
     </div>
     <h2>التفسير دون إنترنت</h2>
@@ -91,25 +90,6 @@
     <p class="hint">⚠️ المنبه والتذكيرات تعمل والتطبيق مفتوح على الشاشة فقط. لا تعتمد عليه للاستيقاظ أو لموعد مهم: استعمل منبه الهاتف، أو زر 📅 لإضافة الموعد إلى تقويم الهاتف.</p>
   </section>
 
-  <section id="chat" hidden>
-    <div id="ai-setup">
-      <p>الدردشة تحتاج إلى إنترنت ومفتاح Gemini مجاني خاص بك:</p>
-      <ol>
-        <li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> وسجّل بحساب Google.</li>
-        <li>أنشئ مفتاحاً (Create API key) وانسخه.</li>
-        <li>الصقه هنا.</li>
-      </ol>
-      <form id="key-form"><input id="ai-key" type="password" placeholder="المفتاح" autocomplete="off" required><button class="primary">حفظ</button></form>
-      <p class="hint">⚠️ في الطبقة المجانية قد تستخدم Google رسائلك لتحسين منتجاتها وقد يقرؤها مراجعون، فلا تكتب معلومات خاصة. الخدمة لمن أتمّ 18 عاماً.</p>
-    </div>
-    <div id="ai-chat">
-      <div class="bar"><button id="ai-new" class="link">محادثة جديدة</button><button id="ai-forget" class="link">حذف المفتاح</button></div>
-      <p class="hint">قد يخطئ الذكاء الاصطناعي. لا تأخذ منه فتوى، وتحقق من الآيات والأحاديث. لا تكتب معلومات خاصة.</p>
-      <div id="msgs" aria-live="polite"></div>
-      <form id="ask-form"><textarea id="ai-text" rows="2" placeholder="اكتب سؤالك" required></textarea><button id="ai-send" class="primary">إرسال</button></form>
-    </div>
-  </section>
-
   <section id="quran" hidden>
     <div id="surah-index">
       <button id="open-pages" class="primary">📄 صفحات مصحف المدينة</button>
@@ -156,7 +136,6 @@
       <div class="quick">
         <button id="c-surah" class="round"></button>
         <button id="c-page" class="pill"><b></b><span><i></i></span></button>
-        <button id="c-ai" class="round accent" aria-label="الدردشة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4c1 5 2 6 7 8-5 2-6 3-7 8-1-5-2-6-7-8 5-2 6-3 7-8zM19 2v4M17 4h4"/></svg></button>
         <button id="c-goto" class="round accent" aria-label="الانتقال إلى صفحة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></svg></button>
       </div>
       <div id="player">
@@ -222,6 +201,7 @@
     <select id="t-src" aria-label="مصدر التفسير"></select>
     <p id="t-note" class="sub"></p>
     <div id="t-text"></div>
+    <p><a href="https://ketabonline.com/ar/books/24292" target="_blank" rel="noopener">📖 «في ظلال القرآن» لسيد قطب (موقع خارجي، يحتاج إنترنت)</a></p>
   </div>
   <div class="t-play"><button id="t-play-one">▶ هذه الآية</button><button id="t-play-surah">▶ من هنا لآخر السورة</button><button id="t-play-khatma">📗 الختمة من هنا</button></div>
   <div class="t-foot"><button id="t-prev">الآية السابقة</button><button id="t-mark"></button><button id="t-next">الآية التالية</button></div>
@@ -285,7 +265,6 @@
 <script src="app.js"></script>
 <script src="planner.js"></script>
 <script src="extras.js"></script>
-<script src="chat.js"></script>
 <script src="search.js"></script>
 <script src="mushaf.js"></script>
 <script src="tafsir.js"></script>
