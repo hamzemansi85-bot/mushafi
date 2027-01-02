@@ -38,7 +38,10 @@ $('set-backup').onclick = () => { $('set-dlg').close(); show('backup'); };
 /* ---------- التلاوة ---------- */
 const RECITERS = { Alafasy_128kbps: 'مشاري العفاسي', Husary_128kbps: 'محمود خليل الحصري', Minshawy_Murattal_128kbps: 'محمد صديق المنشاوي', Abdul_Basit_Murattal_192kbps: 'عبد الباسط عبد الصمد',
   'Abdurrahmaan_As-Sudais_192kbps': 'عبد الرحمن السديس', 'Saood_ash-Shuraym_128kbps': 'سعود الشريم', MaherAlMuaiqly128kbps: 'ماهر المعيقلي',
-  'Abu_Bakr_Ash-Shaatree_128kbps': 'أبو بكر الشاطري', 'Yasser_Ad-Dussary_128kbps': 'ياسر الدوسري', Hudhaify_128kbps: 'علي الحذيفي', Muhammad_Ayyoub_128kbps: 'محمد أيوب' };
+  'Abu_Bakr_Ash-Shaatree_128kbps': 'أبو بكر الشاطري', 'Yasser_Ad-Dussary_128kbps': 'ياسر الدوسري', Hudhaify_128kbps: 'علي الحذيفي', Muhammad_Ayyoub_128kbps: 'محمد أيوب',
+  ahmed_ibn_ali_al_ajamy_128kbps: 'أحمد بن علي العجمي', Ghamadi_40kbps: 'سعد الغامدي', Ali_Jaber_64kbps: 'علي جابر', Nasser_Alqatami_128kbps: 'ناصر القطامي', Fares_Abbad_64kbps: 'فارس عباد',
+  Muhammad_Jibreel_128kbps: 'محمد جبريل', Abdullah_Basfar_192kbps: 'عبد الله بصفر', Hani_Rifai_192kbps: 'هاني الرفاعي', Muhsin_Al_Qasim_192kbps: 'عبد المحسن القاسم', Salah_Al_Budair_128kbps: 'صلاح البدير',
+  Mustafa_Ismail_48kbps: 'مصطفى إسماعيل', Husary_128kbps_Mujawwad: 'الحصري (مجوّد)', Minshawy_Mujawwad_192kbps: 'المنشاوي (مجوّد)', Abdul_Basit_Mujawwad_128kbps: 'عبد الباسط (مجوّد)', Husary_Muallim_128kbps: 'الحصري (المعلّم)' };
 const MODES = { surah: 'إلى آخر السورة', one: 'آية واحدة', khatma: 'ختمة' };
 const player = new Audio();
 let cur = null, repeat = false;
